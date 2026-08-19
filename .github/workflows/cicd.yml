@@ -48,9 +48,14 @@ jobs:
           ${{ secrets.DOCKERHUB_USERNAME }}/coldchain-iot:v1.0.0
           ${{ secrets.DOCKERHUB_USERNAME }}/coldchain-iot:latest
 
-    # Step 5: Validate Kubernetes Manifests
-    - name: Set up Kubeconfig & Validate Manifests
+    - name: Set up Kubernetes Cluster (kind)
+      uses: helm/kind-action@v1.8.0
+      with:
+        cluster_name: cicd-test-cluster
+
+    # Step 5: Validate Kubernetes Manifests against active cluster
+    - name: Apply Kubernetes Manifests
       run: |
-        kubectl apply --dry-run=client -f configmap.yaml
-        kubectl apply --dry-run=client -f deployment.yaml
-        kubectl apply --dry-run=client -f service.yaml
+        kubectl apply -f configmap.yaml
+        kubectl apply -f deployment.yaml
+        kubectl apply -f service.yaml
