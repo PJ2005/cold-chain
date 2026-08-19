@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coldchain-iot-deployment
+  namespace: default
+  labels:
+    app.kubernetes.io/name: coldchain-iot
+    app.kubernetes.io/component: telemetry-generator
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: coldchain-iot
+  template:
+    metadata:
+      labels:
+        app: coldchain-iot
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      containers:
+      - name: coldchain-iot-container
+        image: pj2905/coldchain-iot:v1.0.0
+        imagePullPolicy: Always
+        envFrom:
+        - configMapRef:
+            name: coldchain-config
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
